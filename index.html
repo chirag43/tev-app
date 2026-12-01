@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Tev</title>
+    <meta name="description" content="Tev — build good habits together.">
+    <meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d121a" media="(prefers-color-scheme: dark)">
+    <link rel="manifest" href="/tev-app/manifest.webmanifest">
+    <link rel="icon" href="/tev-app/icons/favicon-64.png" type="image/png">
+    <link rel="apple-touch-icon" href="/tev-app/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Tev">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fonts load without holding up the first screen; system fonts show until they arrive. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@700&display=swap"></noscript>
+    <style>
+      .boot { min-height: 80vh; display: grid; align-content: center; justify-items: center; gap: 16px; text-align: center; padding: 0 16px; font-family: Figtree, system-ui, sans-serif; color: #5d6a7e; }
+      .boot p { margin: 0; }
+      .boot-mark { width: 64px; height: 64px; border-radius: 18px; background: #2f5fd0; color: #fff; display: grid; place-items: center; font: 700 30px/1 "Noto Sans Gujarati", "Gujarati Sangam MN", sans-serif; }
+      .spinner { width: 28px; height: 28px; flex: none; box-sizing: border-box; border: 3px solid rgba(127, 157, 255, .3); border-top-color: #5b8af0; border-radius: 50%; animation: tev-spin .8s linear infinite; }
+      @keyframes tev-spin { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.5s; } }
+      @media (prefers-color-scheme: dark) { html { background: #0d121a; } .boot { color: #95a2b5; } }
+    </style>
+    <script type="module" crossorigin src="/tev-app/assets/index-B3JnlekW.js"></script>
+    <link rel="stylesheet" crossorigin href="/tev-app/assets/index-BMmOoVp2.css">
+    <meta name="tev-version" content="2026.12.01-cea5f9a">
+  </head>
+  <body>
+    <!-- Shown before the app's script arrives; views.js viewLoading() continues it. -->
+    <div id="app" class="app"><div class="boot" role="status"><div class="boot-mark" aria-hidden="true">ટેવ</div><div class="spinner"></div><p id="bootStatus">Downloading the app…</p></div></div>
+    <div id="sync" class="sync" role="status" hidden></div>
+    <script>
+      (function () {
+        function offerReload(text) {
+          var p = document.getElementById('bootStatus');
+          if (window.__tevStarted || !p || document.getElementById('bootReload')) return;
+          p.textContent = text;
+          var b = document.createElement('button');
+          b.id = 'bootReload'; b.textContent = 'Reload'; b.className = 'btn';
+          b.onclick = function () { location.reload(); };
+          p.after(b);
+        }
+        // A saved page can point at a script a newer version replaced. Drop the saved files and
+        // reload once; they come back from the network.
+        addEventListener('error', function (e) {
+          if (!e.target || e.target.tagName !== 'SCRIPT' || window.__tevStarted) return;
+          var tried; try { tried = sessionStorage.getItem('tev:healed'); sessionStorage.setItem('tev:healed', '1'); } catch (err) { tried = '1'; }
+          if (tried || navigator.onLine === false || !window.caches) return offerReload("Couldn't download the app. Check your connection.");
+          caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })
+            .then(function () { location.reload(); }, function () { offerReload("Couldn't download the app."); });
+        }, true);
+        addEventListener('load', function () { try { if (window.__tevStarted) sessionStorage.removeItem('tev:healed'); } catch (err) {} });
+        setTimeout(function () { offerReload('Still downloading the app. Your connection may be slow.'); }, 8000);
+      })();
+    </script>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <canvas id="confetti" class="confetti" hidden aria-hidden="true"></canvas>
+  </body>
+</html>
